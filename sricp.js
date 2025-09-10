@@ -97,6 +97,134 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
     });
   });
 
-
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuração do slider automático
+    const slides = document.querySelector('.slides');
+    const images = document.querySelectorAll('.slides img');
+    const indicators = document.querySelectorAll('.indicator');
+    const prevBtn = document.querySelector('.prev');
+    const nextBtn = document.querySelector('.next');
+    
+    let currentIndex = 0;
+    let intervalTime = 5000; // 5 segundos
+    let slideInterval;
+    
+    // Inicializar o slider
+    function initSlider() {
+        // Clonar a primeira e última imagem para um efeito contínuo
+        const firstClone = images[0].cloneNode(true);
+        const lastClone = images[images.length - 1].cloneNode(true);
+        
+        slides.appendChild(firstClone);
+        slides.insertBefore(lastClone, images[0]);
+        
+        updateSlidePosition();
+        startSlideShow();
+    }
+    
+    // Atualizar a posição do slide
+    function updateSlidePosition() {
+        const slideWidth = document.querySelector('.slides img').clientWidth;
+        slides.style.transform = `translateX(${-slideWidth * (currentIndex + 1)}px)`;
+        
+        // Atualizar indicadores
+        indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === currentIndex);
+        });
+    }
+    
+    // Avançar para o próximo slide
+    function nextSlide() {
+        currentIndex = (currentIndex + 1) % images.length;
+        updateSlidePosition();
+        
+        // Se for o último slide, reposicionar sem animação
+        if (currentIndex === 0) {
+            setTimeout(() => {
+                slides.style.transition = 'none';
+                currentIndex = 0;
+                updateSlidePosition();
+                setTimeout(() => {
+                    slides.style.transition = 'transform 0.8s ease-in-out';
+                }, 50);
+            }, 800);
+        }
+    }
+    
+    // Voltar para o slide anterior
+    function prevSlide() {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        updateSlidePosition();
+        
+        // Se for o primeiro slide, reposicionar sem animação
+        if (currentIndex === images.length - 1) {
+            setTimeout(() => {
+                slides.style.transition = 'none';
+                currentIndex = images.length - 1;
+                updateSlidePosition();
+                setTimeout(() => {
+                    slides.style.transition = 'transform 0.8s ease-in-out';
+                }, 50);
+            }, 800);
+        }
+    }
+    
+    // Iniciar o slideshow automático
+    function startSlideShow() {
+        slideInterval = setInterval(nextSlide, intervalTime);
+    }
+    
+    // Parar o slideshow automático
+    function stopSlideShow() {
+        clearInterval(slideInterval);
+    }
+    
+    // Event listeners para os botões
+    nextBtn.addEventListener('click', () => {
+        stopSlideShow();
+        nextSlide();
+        startSlideShow();
+    });
+    
+    prevBtn.addEventListener('click', () => {
+        stopSlideShow();
+        prevSlide();
+        startSlideShow();
+    });
+    
+    // Event listeners para os indicadores
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+            stopSlideShow();
+            currentIndex = index;
+            updateSlidePosition();
+            startSlideShow();
+        });
+    });
+    
+    // Inicializar o slider
+    initSlider();
+    
+    // Animação de revelação das seções ao rolar
+    function checkVisibility() {
+        const sections = document.querySelectorAll('section');
+        
+        sections.forEach(section => {
+            const sectionTop = section.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            
+            if (sectionTop < windowHeight * 0.85) {
+                section.classList.add('visible');
+            }
+        });
+    }
+    
+    // Verificar a visibilidade das seções ao carregar e ao rolar
+    window.addEventListener('load', checkVisibility);
+    window.addEventListener('scroll', checkVisibility);
+    
+    // Verificar inicialmente
+    checkVisibility();
+});
 
   
